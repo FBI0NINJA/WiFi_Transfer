@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4f46e5">
+<title>نقل الملفات · بين الكمبيوتر والموبايل</title>
+<link rel="icon" href="/favicon.ico" type="image/x-icon">
+<style>
+  :root{
+    --bg:#eef1f9;
+    --bg2:#ffffff;
+    --card:#ffffff;
+    --card2:#f7f9ff;
+    --ink:#111731;
+    --muted:#6a7391;
+    --line:#e3e8f4;
+    --brand:#4f46e5;
+    --brand2:#8b5cf6;
+    --cyan:#06b6d4;
+    --ok:#12b76a;
+    --danger:#e0413f;
+    --shadow:0 14px 34px rgba(20,26,60,.08);
+    --shadow-lg:0 22px 60px rgba(20,26,60,.14);
+    --r:22px;
+    --glow:rgba(79,70,229,.18);
+  }
+  html[data-theme="dark"]{
+    --bg:#080b14;
+    --bg2:#0d1220;
+    --card:#111829;
+    --card2:#151d31;
+    --ink:#edf1fb;
+    --muted:#95a0bf;
+    --line:#222c46;
+    --brand:#7c7bff;
+    --brand2:#a78bfa;
+    --cyan:#22d3ee;
+    --ok:#2ee58a;
+    --danger:#ff6b6b;
+    --shadow:0 14px 34px rgba(0,0,0,.45);
+    --shadow-lg:0 24px 60px rgba(0,0,0,.55);
+    --glow:rgba(124,123,255,.22);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Segoe UI",Tahoma,"Noto Sans Arabic","Dubai",Arial,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(900px 480px at 100% -12%, var(--glow) 0%, transparent 62%),
+      radial-gradient(760px 420px at -5% 0%, rgba(6,182,212,.14) 0%, transparent 58%),
+      var(--bg);
+    min-height:100vh;
+    transition:background .35s ease,color .25s ease;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  .wrap{max-width:1100px;margin:0 auto;padding:24px 16px 44px}
+
+  /* ---------- header ---------- */
+  header{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:20px;animation:rise .5s ease both}
+  .brand{display:flex;align-items:center;gap:14px;min-width:0}
+  .logo{
+    width:54px;height:54px;border-radius:17px;flex:0 0 auto;position:relative;
+    background:linear-gradient(135deg,var(--brand),var(--brand2) 60%,var(--cyan));
+    display:grid;place-items:center;box-shadow:0 10px 24px var(--glow);
+  }
+  .logo::after{
+    content:"";position:absolute;inset:0;border-radius:17px;border:1px solid rgba(255,255,255,.28);
+  }
+  .logo svg{width:29px;height:29px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  h1{font-size:23px;margin:0;letter-spacing:-.3px;font-weight:800}
+  .sub{margin:3px 0 0;font-size:13px;color:var(--muted)}
+  .head-tools{display:flex;align-items:center;gap:9px;flex:0 0 auto}
+  .pill{
+    display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);
+    padding:9px 14px;border-radius:999px;font-size:13px;color:var(--muted);box-shadow:var(--shadow);white-space:nowrap
+  }
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);position:relative}
+  .dot::after{content:"";position:absolute;inset:-4px;border-radius:50%;background:var(--ok);opacity:.22;animation:pulse 2s infinite}
+  .pill.off .dot{background:var(--danger)}
+  .pill.off .dot::after{background:var(--danger)}
+  .icon-btn{
+    width:42px;height:42px;border-radius:13px;border:1px solid var(--line);background:var(--card);
+    color:var(--ink);cursor:pointer;display:grid;place-items:center;box-shadow:var(--shadow);transition:.18s
+  }
+  .icon-btn:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+  .icon-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  html[data-theme="dark"] .sun{display:block}
+  html[data-theme="dark"] .moon{display:none}
+  .sun{display:none}.moon{display:block}
+
+  /* ---------- offline banner ---------- */
+  .banner{
+    display:none;align-items:flex-start;gap:12px;background:linear-gradient(135deg,rgba(224,65,63,.12),rgba(224,65,63,.05));
+    border:1px solid rgba(224,65,63,.35);border-radius:16px;padding:14px 16px;margin-bottom:16px;font-size:13.5px;line-height:1.7
+  }
+  .banner.show{display:flex;animation:rise .4s ease both}
+  .banner b{display:block;margin-bottom:2px}
+
+  /* ---------- layout ---------- */
+  .layout{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;align-items:start}
+  .col-main,.col-side{display:flex;flex-direction:column;gap:16px;min-width:0}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+    box-shadow:var(--shadow);padding:20px;transition:background .3s,border-color .3s;
+    animation:rise .55s ease both;
+  }
+  .card:nth-child(1){animation-delay:.05s}
+  .card h2{font-size:15px;margin:0 0 14px;font-weight:800;display:flex;align-items:center;gap:8px}
+
+  /* ---------- drop zone ---------- */
+  .drop{
+    position:relative;border:2px dashed var(--line);border-radius:18px;padding:30px 18px;text-align:center;
+    background:var(--card2);cursor:pointer;transition:border-color .2s,background .2s,transform .2s;overflow:hidden
+  }
+  .drop:hover{border-color:var(--brand)}
+  .drop.over{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 8%,var(--card2));transform:scale(.994)}
+  .drop.over .cloud{animation:bob .7s infinite}
+  .drop .cloud{width:52px;height:52px;stroke:var(--brand);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;margin-bottom:4px;transition:.2s}
+  .drop .big{margin:4px 0 2px;font-size:17px;font-weight:800}
+  .drop .small{margin:2px 0 16px;font-size:13px;color:var(--muted)}
+
+  .btn{
+    appearance:none;border:0;cursor:pointer;font-family:inherit;font-size:14px;font-weight:800;
+    background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;
+    padding:12px 24px;border-radius:13px;box-shadow:0 8px 20px var(--glow);
+    transition:transform .15s,box-shadow .15s;position:relative;overflow:hidden
+  }
+  .btn:hover{transform:translateY(-2px);box-shadow:0 12px 26px var(--glow)}
+  .btn:active{transform:translateY(0) scale(.98)}
+  .btn.small{padding:8px 14px;font-size:13px;border-radius:11px;box-shadow:none;text-decoration:none;display:inline-block}
+  .ghost{
+    appearance:none;cursor:pointer;font-family:inherit;font-size:13px;font-weight:700;color:var(--muted);
+    background:var(--card2);border:1px solid var(--line);padding:9px 14px;border-radius:11px;transition:.16s
+  }
+  .ghost:hover{color:var(--ink);border-color:var(--brand)}
+  .ghost.danger:hover{color:var(--danger);border-color:var(--danger);background:color-mix(in srgb,var(--danger) 10%,transparent)}
+
+  /* ---------- queue ---------- */
+  .queue{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+  .qitem{background:var(--card2);border:1px solid var(--line);border-radius:13px;padding:11px 13px;animation:rise .3s ease both}
+  .qtop{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-bottom:8px}
+  .qname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;min-width:0}
+  .qpct{color:var(--muted);flex:0 0 auto;font-variant-numeric:tabular-nums;font-weight:700}
+  .bar{height:7px;background:color-mix(in srgb,var(--line) 70%,transparent);border-radius:99px;overflow:hidden}
+  .bar>i{
+    display:block;height:100%;width:0;border-radius:99px;
+    background:linear-gradient(90deg,var(--brand),var(--brand2),var(--cyan));
+    background-size:200% 100%;animation:flow 1.4s linear infinite;transition:width .2s
+  }
+  .qitem.done .bar>i{background:linear-gradient(90deg,var(--ok),#0f9d58);animation:none}
+  .qitem.err .bar>i{background:var(--danger);animation:none}
+
+  /* ---------- connect card ---------- */
+  .qr{text-align:center;position:relative;overflow:hidden}
+  .bridge{width:100%;max-width:250px;height:auto;margin:2px auto 6px;display:block}
+  .wire{stroke:var(--line);stroke-width:2;stroke-dasharray:5 6;fill:none}
+  .pkt{fill:var(--brand);opacity:.9;animation:travel 2.8s linear infinite}
+  .pkt.p2{animation-delay:.9s;fill:var(--brand2)}
+  .pkt.p3{animation-delay:1.8s;fill:var(--cyan)}
+  body.busy .pkt{animation-duration:1s}
+  .qr img{width:186px;height:186px;border-radius:16px;border:1px solid var(--line);padding:8px;background:#fff;display:block;margin:0 auto 12px;box-shadow:var(--shadow)}
+  .qr.offline .hint,.qr.offline .urlbox,.qr.offline .bridge{display:none}
+  .qr .neterr{display:none;padding:26px 8px;color:var(--danger);font-size:13.5px;line-height:1.8}
+  .urlbox{
+    display:flex;align-items:center;justify-content:center;gap:8px;background:var(--card2);border:1px solid var(--line);
+    border-radius:12px;padding:11px 12px;margin:8px 0 6px;direction:ltr;overflow:auto
+  }
+  .urlbox code{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;color:var(--ink);white-space:nowrap;opacity:.85}
+  .hint{font-size:12.5px;color:var(--muted);margin:6px 0 0;line-height:1.7}
+  .tag{
+    display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:99px;
+    background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok);margin-bottom:8px
+  }
+  .alts{margin:10px 0 0;padding:10px 12px;background:var(--card2);border:1px dashed var(--line);border-radius:12px;font-size:12px;text-align:right}
+  .alts b{display:block;margin-bottom:4px;color:var(--muted);font-weight:700}
+  .alts code{display:block;direction:ltr;font-family:ui-monospace,Consolas,monospace;font-size:11.5px;margin-top:3px;opacity:.85;word-break:break-all}
+
+  /* ---------- steps ---------- */
+  .steps{animation-delay:.15s}
+  .steps .steps-toggle{display:inline-flex}
+  .col-side .steps{margin-top:0}
+  .col-side .steps ol{grid-template-columns:1fr}
+  .steps.collapsed ol{display:none}
+  .steps ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;counter-reset:s}
+  .steps li{
+    position:relative;background:var(--card2);border:1px solid var(--line);border-radius:15px;padding:14px 14px 14px 14px;
+    font-size:13px;line-height:1.75;counter-increment:s
+  }
+  .steps li::before{
+    content:counter(s);position:absolute;top:-11px;inset-inline-start:14px;width:24px;height:24px;border-radius:50%;
+    display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff;
+    background:linear-gradient(135deg,var(--brand),var(--brand2));box-shadow:0 6px 14px var(--glow)
+  }
+  .steps li b{display:block;margin-bottom:2px}
+  .steps .note{grid-column:1/-1;background:transparent;border:0;padding:2px 2px 0;color:var(--muted);font-size:12.5px}
+  .steps .note::before{display:none}
+
+  /* ---------- files ---------- */
+  .files{animation-delay:.2s}
+  .files-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .files-head h2{margin:0}
+  .badge{background:color-mix(in srgb,var(--brand) 14%,transparent);color:var(--brand);font-size:12px;font-weight:800;padding:2px 10px;border-radius:99px}
+  .files-actions{display:flex;gap:8px}
+  .list{list-style:none;margin:12px 0 0;padding:0}
+  .row{
+    display:flex;align-items:center;gap:12px;padding:12px 6px;border-top:1px solid var(--line);
+    border-radius:12px;transition:background .15s,transform .15s;animation:rise .35s ease both
+  }
+  .row:hover{background:var(--card2)}
+  .row:first-child{border-top:0}
+  .ico{
+    width:44px;height:44px;border-radius:13px;flex:0 0 auto;display:grid;place-items:center;
+    font-size:10.5px;font-weight:800;letter-spacing:.4px;color:#fff;background:#7c86a8;text-transform:uppercase;
+    box-shadow:0 6px 14px rgba(0,0,0,.12)
+  }
+  .ico.img{background:linear-gradient(135deg,#f97316,#ea580c)}
+  .ico.vid{background:linear-gradient(135deg,#a855f7,#7e22ce)}
+  .ico.aud{background:linear-gradient(135deg,#06b6d4,#0e7490)}
+  .ico.doc{background:linear-gradient(135deg,#3b82f6,#1d4ed8)}
+  .ico.pdf{background:linear-gradient(135deg,#ef4444,#b91c1c)}
+  .ico.zip{background:linear-gradient(135deg,#8b5cf6,#6d28d9)}
+  .ico.and{background:linear-gradient(135deg,#22c55e,#15803d)}
+  .ico.oth{background:linear-gradient(135deg,#94a3b8,#64748b)}
+  .meta{flex:1 1 auto;min-width:0}
+  .name{font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sub2{font-size:12px;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums}
+  .row-actions{display:flex;gap:8px;flex:0 0 auto}
+  .empty{text-align:center;color:var(--muted);font-size:14px;padding:34px 10px;margin:0}
+  .empty svg{width:46px;height:46px;stroke:var(--muted);opacity:.5;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block;margin:0 auto 10px}
+
+  footer .quit{margin-top:12px;font-size:12px;padding:7px 14px}
+  footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:28px;opacity:.85}
+  footer b{font-weight:800;background:linear-gradient(135deg,var(--brand),var(--brand2));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+  .toast{
+    position:fixed;bottom:22px;left:50%;transform:translate(-50%,24px);opacity:0;pointer-events:none;
+    background:var(--ink);color:var(--bg2);font-size:13.5px;font-weight:700;padding:13px 22px;border-radius:14px;
+    box-shadow:var(--shadow-lg);transition:.25s;z-index:50;max-width:88vw;text-align:center
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @keyframes pulse{0%{transform:scale(.8);opacity:.35}70%{transform:scale(1.9);opacity:0}100%{opacity:0}}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  @keyframes flow{from{background-position:0 0}to{background-position:200% 0}}
+  @keyframes travel{from{transform:translateX(0);opacity:0}10%{opacity:.95}90%{opacity:.95}to{transform:translateX(158px);opacity:0}}
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+  }
+  .m-only{display:none}
+  .steps-toggle{margin-inline-start:auto;font-size:12px;padding:6px 12px}
+  @media (max-width:600px){
+    .d-only{display:none}
+    .m-only{display:inline}
+    .steps ol{grid-template-columns:1fr}
+  }
+  @media (min-width:901px) and (max-height:900px){
+    .card{padding:16px}
+    .qr img{width:150px;height:150px;padding:6px;margin-bottom:8px}
+    .bridge{max-width:200px;margin-bottom:2px}
+    .drop{padding:22px 16px}
+    .drop .cloud{width:44px;height:44px}
+    .hint{font-size:12px;margin-top:4px}
+    .urlbox{padding:9px 10px;margin:6px 0 4px}
+    .steps ol{gap:10px}
+    .steps li{padding:12px;font-size:12.5px;line-height:1.65}
+    .files{margin-top:14px}
+  }
+  @media (max-width:900px){
+    .layout{grid-template-columns:1fr}
+    .qr{display:none}
+    .steps ol{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:600px){
+    .wrap{padding:16px 12px 36px}
+    h1{font-size:19px}
+    .sub{font-size:12px}
+    .logo{width:47px;height:47px;border-radius:15px}
+    .logo svg{width:25px;height:25px}
+    .card{padding:16px;border-radius:19px}
+    .drop{padding:24px 14px}
+    .drop .big{font-size:15.5px}
+    .steps ol{grid-template-columns:1fr}
+    .pill{padding:8px 11px;font-size:12px}
+    .icon-btn{width:38px;height:38px;border-radius:12px}
+    .row{gap:10px;padding:11px 4px}
+    .ico{width:40px;height:40px;font-size:9.5px}
+    .name{font-size:13px}
+    .btn.small{padding:7px 11px}
+    .ghost{padding:8px 11px}
+    .row-actions{gap:6px}
+  }
+  @media (max-width:380px){
+    .ico{width:36px;height:36px;font-size:9px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">
+        <svg viewBox="0 0 24 24"><path d="M4 9h13l-3.2-3.2"/><path d="M20 15H7l3.2 3.2"/></svg>
+      </div>
+      <div>
+        <h1>نقل الملفات</h1>
+        <p class="sub"><span class="d-only">بين الكمبيوتر والموبايل · واي فاي أو هوت سبوت · من غير كابل</span><span class="m-only">الكمبيوتر ↔ الموبايل</span></p>
+      </div>
+    </div>
+    <div class="head-tools">
+      <div class="pill" id="status"><span class="dot"></span> <span id="statusText">متصل</span></div>
+      <button class="icon-btn" id="theme" type="button" aria-label="الوضع الليلي">
+        <svg class="moon" viewBox="0 0 24 24"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.8 6.8 0 0 0 9.8 9.8z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="banner" id="banner">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex:0 0 auto;margin-top:2px;color:var(--danger)"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 2.4 17.4A2 2 0 0 0 4.1 20.4h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+    <div>
+      <b>الكمبيوتر مش متصل بأي شبكة</b>
+      وصّل الكمبيوتر بالواي فاي، أو شغّل هوت سبوت من الموبايل ووصّل الكمبيوتر بيه، وبعدين اضغط "تحديث". العنوان والكود هيظهروا لوحدهم.
+    </div>
+  </div>
+
+  <main class="layout">
+      <div class="col-main">
+<section class="card">
+        <h2>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          ابعت ملفات من الجهاز ده
+        </h2>
+        <div class="drop" id="drop" role="button" tabindex="0" aria-label="اسحب الملفات هنا أو اختار ملفات">
+          <svg class="cloud" viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17.3 9.2 3.9 3.9 0 0 1 17 18"/><path d="M12 12.5v6"/><path d="M9.4 15.1 12 12.5l2.6 2.6"/></svg>
+          <p class="big"><span class="d-only">اسحب الملفات هنا</span><span class="m-only">اختار ملفات من الموبايل</span></p>
+          <p class="small"><span class="d-only">أو اختار ملفات من جهازك — أي عدد وأي حجم</span><span class="m-only">أي عدد وأي حجم — صور، فيديو، أو أي ملف</span></p>
+          <button class="btn" id="pick" type="button">اختار ملفات</button>
+          <input id="file" type="file" multiple hidden>
+        </div>
+        <ul class="queue" id="queue"></ul>
+      </section>
+<section class="card files">
+      <div class="files-head">
+        <h2>الملفات المشتركة <span class="badge" id="count">0</span></h2>
+        <div class="files-actions">
+          <button class="ghost" id="refresh" type="button">تحديث</button>
+          <button class="ghost" id="open" type="button">افتح الفولدر</button>
+        </div>
+      </div>
+      <ul class="list" id="list"></ul>
+      <p class="empty" id="empty">
+        <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        مفيش ملفات لسه — ابعت أول ملف.
+      </p>
+    </section>
+      </div>
+      <div class="col-side">
+<aside class="card qr" id="qrcard">
+        <h2>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20 14v3M17 20h4"/></svg>
+          افتح الصفحة على الموبايل
+        </h2>
+        <svg class="bridge" viewBox="0 0 200 46" aria-hidden="true">
+          <rect x="2" y="10" width="34" height="24" rx="4" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".45"/>
+          <rect x="164" y="7" width="20" height="32" rx="4" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".45"/>
+          <path class="wire" d="M40 22h120"/>
+          <circle class="pkt p1" cx="40" cy="22" r="3.6"/>
+          <circle class="pkt p2" cx="40" cy="22" r="3.6"/>
+          <circle class="pkt p3" cx="40" cy="22" r="3.6"/>
+        </svg>
+        <div class="tag" id="hotspotTag" style="display:none">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5.5 5.5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1.2" fill="currentColor" stroke="none"/></svg>
+          متصل بهوت سبوت الموبايل
+        </div>
+        <img id="qrimg" src="qr.png" alt="كود QR">
+        <div class="neterr" id="neterr">مفيش شبكة على الكمبيوتر دلوقتي.<br>وصّله بالواي فاي أو بهوت سبوت الموبايل، وبعدين اضغط تحديث.</div>
+        <p class="hint">صوّر الكود بكاميرا الموبايل وهتفتح الصفحة على طول</p>
+        <div class="urlbox"><code id="pageurl">—</code></div>
+        <p class="hint">أو اكتب العنوان ده في متصفح الموبايل</p>
+        <div class="alts" id="alts" style="display:none"><b>عناوين تانية لو الأول مش فاتح</b><div id="altlist"></div></div>
+      </aside>
+        <section class="card steps" id="stepsCard">
+      <h2>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2h5c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>
+        <span class="d-only">إزاي تشغّل من غير راوتر (هوت سبوت)</span><span class="m-only">إزاي تشغّل من غير راوتر؟</span>
+        <button class="ghost steps-toggle" id="stepsToggle" type="button">اعرض الخطوات</button>
+      </h2>
+      <ol>
+        <li><b>شغّل الهوت سبوت</b>من الموبايل: الإعدادات ← نقطة اتصال / Hotspot ← شغّلها.</li>
+        <li><b>وصّل الكمبيوتر</b>من أيقونة الواي فاي في الكمبيوتر، اختار اسم شبكة الموبايل واكتب الباسورد.</li>
+        <li><b>حدّث العنوان</b>اضغط "تحديث" تحت، أو استنى ثانية — العنوان والكود بيتحدثوا لوحدهم.</li>
+        <li><b>صوّر الكود</b>بكاميرا الموبايل، وهتفتح الصفحة وتقدر تبعت وتستقبل ملفات.</li>
+        <li class="note">مفيش إنترنت مطلوب خالص: الملفات بتتنقل مباشرة بين الجهازين على الشبكة المحلية. ولو الكمبيوتر والموبايل على نفس الراوتر، نفس الخطوات من غير هوت سبوت. اللي مش ممكن: بلوتوث، أو من غير أي شبكة خالص (لازم واي فاي أو هوت سبوت بين الجهازين).</li>
+      </ol>
+    </section>
+      </div>
+    </main>
+
+    
+  
+
+  <footer>
+    <div>إنشاء <b>أحمد سيد</b></div>
+    <button class="ghost quit" id="quit" type="button" style="display:none">إغلاق البرنامج</button>
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var listEl = $('list'), emptyEl = $('empty'), countEl = $('count');
+  var queueEl = $('queue'), drop = $('drop'), input = $('file');
+  var toastEl = $('toast'), statusEl = $('status'), statusText = $('statusText');
+  var banner = $('banner'), qrImg = $('qrimg'), netErr = $('neterr');
+  var hotspotTag = $('hotspotTag'), alts = $('alts'), altList = $('altlist');
+  var busy = 0, lastPrimary = '', firstLoad = true;
+
+  /* ---------- theme ---------- */
+  var root = document.documentElement;
+  var saved = null;
+  try { saved = localStorage.getItem('xfer-theme'); } catch(e){}
+  var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  try {
+    var qp = new URLSearchParams(location.search).get('theme');
+    if (qp === 'dark' || qp === 'light') saved = qp;
+  } catch(e){}
+  root.setAttribute('data-theme', saved || (prefersDark ? 'dark' : 'light'));
+  $('theme').addEventListener('click', function(){
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('xfer-theme', next); } catch(e){}
+  });
+
+  /* ---------- helpers ---------- */
+  function esc(s){
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+                    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+  function fmtSize(b){
+    if (b < 1024) return b + ' بايت';
+    var u = ['كيلو','ميجا','جيجا','تيرا'], i = -1;
+    do { b = b/1024; i++; } while (b >= 1024 && i < u.length-1);
+    return (b >= 10 ? Math.round(b) : b.toFixed(1)) + ' ' + u[i];
+  }
+  function fmtTime(ts){
+    var d = new Date(ts*1000), now = new Date();
+    var t = d.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
+    if (d.toDateString() === now.toDateString()) return 'النهاردة ' + t;
+    var y = new Date(now.getTime() - 86400000);
+    if (d.toDateString() === y.toDateString()) return 'امبارح ' + t;
+    return d.toLocaleDateString('ar-EG',{day:'numeric',month:'short'}) + ' · ' + t;
+  }
+  function extOf(name){
+    var m = /\.([^.]+)$/.exec(name);
+    var e = m ? m[1].toLowerCase() : '';
+    var map = {
+      jpg:'img',jpeg:'img',png:'img',gif:'img',webp:'img',heic:'img',bmp:'img',svg:'img',
+      mp4:'vid',mov:'vid',mkv:'vid',avi:'vid',webm:'vid',m4v:'vid',
+      mp3:'aud',wav:'aud',m4a:'aud',ogg:'aud',aac:'aud',
+      pdf:'pdf',doc:'doc',docx:'doc',txt:'doc',rtf:'doc',pptx:'doc',ppt:'doc',xlsx:'doc',xls:'doc',csv:'doc',
+      zip:'zip',rar:'zip','7z':'zip',tar:'zip',gz:'zip',
+      apk:'and',exe:'and',msi:'and'
+    };
+    return {label: e ? e.slice(0,4) : 'ملف', cls: map[e] || 'oth'};
+  }
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function(){ toastEl.classList.remove('show'); }, 2600);
+  }
+  function setOnline(ok){
+    statusEl.classList.toggle('off', !ok);
+    statusText.textContent = ok ? 'متصل' : 'انقطع الاتصال';
+  }
+
+  /* ---------- network info / QR ---------- */
+  function loadNet(){
+    fetch('api/net', {cache:'no-store'})
+      .then(function(r){ if(!r.ok) throw new Error('bad'); return r.json(); })
+      .then(function(d){
+        banner.classList.toggle('show', !d.online);
+        $('qrcard').classList.toggle('offline', !d.online);
+        qrImg.style.display = d.online ? '' : 'none';
+        netErr.style.display = d.online ? 'none' : 'block';
+        if (d.online){
+          $('pageurl').textContent = d.primary;
+          hotspotTag.style.display = d.urls[0].hotspot ? 'inline-flex' : 'none';
+          if (d.primary !== lastPrimary){
+            qrImg.src = 'qr.png?v=' + encodeURIComponent(d.primary);
+            lastPrimary = d.primary;
+          }
+          var others = d.urls.slice(1);
+          if (others.length){
+            altList.innerHTML = others.map(function(u){
+              var lbl = u.iface ? '<span style="opacity:.6;font-size:10.5px">' + esc(u.iface) + '</span> ' : '';
+              return '<code>' + lbl + esc(u.url) + '</code>';
+            }).join('');
+            alts.style.display = 'block';
+          } else {
+            alts.style.display = 'none';
+          }
+        } else {
+          $('pageurl').textContent = 'مفيش شبكة';
+        }
+      })
+      .catch(function(){ /* keep last */ });
+  }
+
+  /* ---------- file list ---------- */
+  function load(){
+    return fetch('api/list', {cache:'no-store'})
+      .then(function(r){ if(!r.ok) throw new Error('bad'); return r.json(); })
+      .then(function(data){
+        setOnline(true);
+        render(data.files || []);
+      })
+      .catch(function(){ setOnline(false); });
+  }
+
+  function render(files){
+    countEl.textContent = files.length;
+    if (!files.length){
+      listEl.innerHTML = '';
+      emptyEl.style.display = '';
+      return;
+    }
+    emptyEl.style.display = 'none';
+    listEl.innerHTML = files.map(function(f, i){
+      var t = extOf(f.name);
+      var delay = firstLoad ? Math.min(i*40, 240) : 0;
+      return '<li class="row" style="animation-delay:' + delay + 'ms">' +
+        '<div class="ico ' + t.cls + '">' + esc(t.label) + '</div>' +
+        '<div class="meta"><div class="name" title="' + esc(f.name) + '">' + esc(f.name) + '</div>' +
+        '<div class="sub2">' + fmtSize(f.size) + ' · ' + fmtTime(f.mod) + '</div></div>' +
+        '<div class="row-actions">' +
+          '<a class="btn small" href="files/' + encodeURIComponent(f.name) + '?dl=1">تنزيل</a>' +
+          '<button class="ghost danger" data-del="' + esc(f.name) + '" type="button">حذف</button>' +
+        '</div></li>';
+    }).join('');
+    firstLoad = false;
+  }
+
+  listEl.addEventListener('click', function(ev){
+    var b = ev.target.closest('[data-del]');
+    if (!b) return;
+    var name = b.getAttribute('data-del');
+    if (!confirm('تحذف "' + name + '"؟')) return;
+    var fd = new FormData();
+    fd.append('name', name);
+    fetch('api/delete', {method:'POST', body:fd})
+      .then(function(r){
+        if (r.ok){ toast('اتحذف: ' + name); load(); }
+        else toast('مقدرتش أحذف الملف');
+      })
+      .catch(function(){ toast('مشكلة في الاتصال'); });
+  });
+
+  /* ---------- upload ---------- */
+  function addQueueRow(file){
+    var li = document.createElement('li');
+    li.className = 'qitem';
+    li.innerHTML = '<div class="qtop"><span class="qname">' + esc(file.name) + '</span>' +
+                   '<span class="qpct">0%</span></div><div class="bar"><i></i></div>';
+    queueEl.appendChild(li);
+    return li;
+  }
+
+  function send(file){
+    var li = addQueueRow(file);
+    var bar = li.querySelector('.bar > i');
+    var pct = li.querySelector('.qpct');
+    busy++;
+    document.body.classList.add('busy');
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', 'api/upload');
+    xhr.upload.onprogress = function(e){
+      if (!e.lengthComputable) return;
+      var p = Math.max(1, Math.round(e.loaded / e.total * 100));
+      bar.style.width = p + '%';
+      pct.textContent = p + '%';
+    };
+    function done(){ busy--; if (!busy) document.body.classList.remove('busy'); }
+    xhr.onload = function(){
+      done();
+      if (xhr.status === 200){
+        bar.style.width = '100%';
+        pct.textContent = 'تم ✓';
+        li.classList.add('done');
+        setTimeout(function(){ li.remove(); }, 1500);
+        load();
+      } else {
+        li.classList.add('err');
+        pct.textContent = 'فشل';
+        toast('فشل إرسال: ' + file.name);
+      }
+    };
+    xhr.onerror = function(){
+      done();
+      li.classList.add('err');
+      pct.textContent = 'فشل الاتصال';
+      toast('فشل إرسال: ' + file.name);
+    };
+    var fd = new FormData();
+    fd.append('files', file, file.name);
+    xhr.send(fd);
+  }
+
+  function handleFiles(files){
+    if (!files || !files.length) return;
+    for (var i = 0; i < files.length; i++) send(files[i]);
+    toast('جاري إرسال ' + files.length + ' ملف…');
+  }
+
+  $('pick').addEventListener('click', function(ev){ ev.stopPropagation(); input.click(); });
+  drop.addEventListener('click', function(){ input.click(); });
+  drop.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); input.click(); } });
+  input.addEventListener('change', function(){ handleFiles(input.files); input.value = ''; });
+
+  ['dragenter','dragover'].forEach(function(ev){
+    drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.add('over'); });
+  });
+  ['dragleave','drop'].forEach(function(ev){
+    drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.remove('over'); });
+  });
+  drop.addEventListener('drop', function(e){
+    if (e.dataTransfer && e.dataTransfer.files) handleFiles(e.dataTransfer.files);
+  });
+  window.addEventListener('dragover', function(e){ e.preventDefault(); });
+  window.addEventListener('drop', function(e){ e.preventDefault(); });
+
+  $('refresh').addEventListener('click', function(){ load(); loadNet(); toast('اتحدث'); });
+  $('open').addEventListener('click', function(){
+    fetch('api/open', {method:'POST'})
+      .then(function(r){ if(!r.ok) throw new Error(); })
+      .catch(function(){ toast('مقدرتش أفتح الفولدر من هنا'); });
+  });
+
+  var stepsCard = $('stepsCard'), stepsToggle = $('stepsToggle');
+  if (stepsToggle){
+    if (window.innerHeight < 980) {
+      stepsCard.classList.add('collapsed');
+      stepsToggle.textContent = 'اعرض الخطوات';
+    } else {
+      stepsToggle.textContent = 'إخفاء';
+    }
+    stepsToggle.addEventListener('click', function(){
+      var closed = stepsCard.classList.toggle('collapsed');
+      stepsToggle.textContent = closed ? 'اعرض الخطوات' : 'إخفاء';
+    });
+  }
+
+  var host = location.hostname;
+  if (host === 'localhost' || host === '127.0.0.1' || host === '[::1]'){
+    var quitBtn = $('quit');
+    quitBtn.style.display = 'inline-block';
+    quitBtn.addEventListener('click', function(){
+      if (!confirm('تقفل البرنامج؟ هتقدر تفتحه تاني في أي وقت.')) return;
+      fetch('api/quit', {method:'POST'}).then(function(){
+        document.body.innerHTML = '<div style="display:grid;place-items:center;height:100vh;font-family:inherit;color:#6a8691;font-size:15px">تم إغلاق البرنامج. تقدر تقفل النافذة.</div>';
+      }).catch(function(){});
+    });
+  }
+
+  function ping(){ fetch('api/ping', {cache:'no-store'}).catch(function(){}); }
+  ping();
+  setInterval(ping, 3000);
+
+  loadNet();
+  load();
+  setInterval(function(){
+    if (document.hidden) return;
+    loadNet();
+    if (!busy) load();
+  }, 4000);
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden){ loadNet(); load(); } });
+})();
+</script>
+</body>
+</html>
